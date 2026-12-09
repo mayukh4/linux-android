@@ -2,9 +2,9 @@ name: shellcheck
 
 on:
   push:
-    paths: ["**.sh", ".github/workflows/shellcheck.yml"]
+    paths: ["**.sh", "tests/**", ".github/workflows/shellcheck.yml"]
   pull_request:
-    paths: ["**.sh", ".github/workflows/shellcheck.yml"]
+    paths: ["**.sh", "tests/**", ".github/workflows/shellcheck.yml"]
 
 jobs:
   shellcheck:
@@ -28,7 +28,7 @@ jobs:
       # avoid `set -e`/`set -u` (see the header comment in termux-linux-setup.sh),
       # which trips a lot of shellcheck's style and info-level advice.
       - name: shellcheck
-        run: shellcheck --severity=warning --shell=bash *.sh
+        run: shellcheck --severity=warning --shell=bash *.sh tests/*.sh
 
       # The flag parser runs before anything Termux-specific, so it can be
       # exercised on a normal runner. Also checks the scripts refuse to run
@@ -44,3 +44,12 @@ jobs:
           echo "$out" | grep -q "must be run inside Termux"
           out=$(HOME=$(mktemp -d) PREFIX=/nonexistent bash setup-homeassistant.sh -y 2>&1 < /dev/null || true)
           echo "$out" | grep -q "must be run inside Termux"
+
+      # The launchers are written with unquoted heredocs, so a backtick or $( )
+      # in them -- even in a comment -- runs during the install. That hung every
+      # install at step 9 (issues #7, #10). Lint for it, then actually generate
+      # every launcher with stub commands and make sure nothing ran.
+      - name: Launcher generation
+        run: |
+          bash tests/check-heredocs.sh
+          bash tests/render-launchers.sh

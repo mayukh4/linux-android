@@ -15,14 +15,19 @@ device-specific breakage lives.
 
 ## Making a change
 
-There is no build system and no test suite. Before opening a PR:
+There is no build system. Before opening a PR:
 
 1. `bash -n termux-linux-setup.sh && bash -n setup-homeassistant.sh` — a syntax
    error here strands someone half-way through a 30-minute install.
 2. `shellcheck --severity=warning --shell=bash *.sh` — same check CI runs.
    CI also runs `--help` and a few bad flags through both scripts, so keep
    `parse_args` free of anything Termux-specific.
-3. Run the changed script end to end on a real device, and say which device and
+3. `bash tests/check-heredocs.sh && bash tests/render-launchers.sh` — the
+   launchers are written with unquoted heredocs, so a backtick or `$( )` inside
+   one (even in a comment) runs during the install. That hung every install at
+   step 9 once (#7, #10). The second test generates every launcher with stub
+   commands and fails if anything ran. Escape runtime expansions as `\$`.
+4. Run the changed script end to end on a real device, and say which device and
    Android version you tested on in the PR description.
 
 ## Conventions
