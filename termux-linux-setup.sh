@@ -886,6 +886,13 @@ PLANKEOF
             ;;
     esac
 
+    # This heredoc is unquoted so ${TERMUX_PREFIX}, ${DE_NAME}, ${KILL_CMD} and
+    # ${EXEC_CMD} are filled in now. That also means a backtick or an unescaped
+    # $( ) anywhere inside it -- comments included -- RUNS while the installer
+    # writes the file. A comment that quoted `termux-x11` in backticks started
+    # an X server here and hung every install at this step (issues #7, #10).
+    # Escape runtime expansions as \$ and never use backticks in this block.
+    # CI enforces this: tests/check-heredocs.sh.
     cat > ~/start-linux.sh << LAUNCHEREOF
 #!${TERMUX_PREFIX}/bin/bash
 echo ""
@@ -932,10 +939,10 @@ echo "[*] Starting PulseAudio..."
 unset PULSE_SERVER
 pulseaudio --kill 2>/dev/null || true
 sleep 0.3
-# Both calls are time-bounded on purpose. `pulseaudio --start` and `pactl` can
+# Both calls are time-bounded on purpose. 'pulseaudio --start' and 'pactl' can
 # block indefinitely when the audio HAL is wedged, and the "|| true" below only
 # rescues a command that *fails* -- not one that never returns. Unbounded, a
-# stuck PulseAudio stalls the launcher here and `termux-x11` is never started,
+# stuck PulseAudio stalls the launcher here and 'termux-x11' is never started,
 # so the desktop silently never appears (Termux-X11 just says "Not connected")
 # with no error to act on. Audio is optional; it must never hold up the display.
 if command -v timeout >/dev/null 2>&1; then
