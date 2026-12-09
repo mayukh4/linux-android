@@ -1,6 +1,6 @@
 <div align="center">
 
-# Linux on Android — GPU-Accelerated Desktop & Home Assistant, No Root
+# Linux on Android: GPU-Accelerated Desktop and Home Assistant, No Root
 
 **Turn any old Android phone or tablet into a real Linux desktop (XFCE, KDE Plasma, LXQt, MATE) or an always-on Home Assistant server. One command, no root, no PC.**
 
@@ -45,9 +45,9 @@ Then open the **Termux-X11** app. That's it.
 > ```bash
 > termux-wake-lock; pkg upgrade -y && curl -fsSL https://raw.githubusercontent.com/mayukh4/linux-android/main/setup-homeassistant.sh | bash
 > ```
-> Then `bash ~/start-homeassistant.sh` and open `http://<phone-ip>:8123`. [Details below](#home-assistant--smart-home-server).
+> Then `bash ~/start-homeassistant.sh` and open `http://<phone-ip>:8123`. [Details below](#home-assistant-smart-home-server).
 
-If something goes wrong, check [Troubleshooting](#troubleshooting). If this saved you buying a Raspberry Pi, a ⭐ helps other people find it.
+If something goes wrong, check [Troubleshooting](#troubleshooting). If this saved you buying a Raspberry Pi, a star helps other people find it.
 
 ---
 
@@ -63,7 +63,7 @@ If something goes wrong, check [Troubleshooting](#troubleshooting). If this save
 - [ADB on the phone itself (no PC)](#adb-on-the-phone-itself-no-pc)
 - [Windows apps (Wine)](#windows-apps-wine)
 - [Make it look like macOS](#make-it-look-like-macos)
-- [Home Assistant — smart home server](#home-assistant--smart-home-server)
+- [Home Assistant smart home server](#home-assistant-smart-home-server)
 - [Troubleshooting](#troubleshooting)
 - [FAQ](#faq)
 - [Advanced notes](#advanced-notes)
@@ -73,7 +73,7 @@ If something goes wrong, check [Troubleshooting](#troubleshooting). If this save
 
 ## What you get
 
-| | 🖥️ Linux desktop | 🏠 Smart home server |
+| | Linux desktop | Smart home server |
 |---|---|---|
 | **Script** | `termux-linux-setup.sh` | `setup-homeassistant.sh` |
 | **What** | Full GUI desktop on your phone, GPU-accelerated on Snapdragon | Home Assistant Core + optional HACS, running 24/7 |
@@ -100,7 +100,7 @@ You need:
 - **5–10 GB free storage** (more with Wine)
 - A **Qualcomm Snapdragon** (Adreno GPU) gets full hardware acceleration. Mali, PowerVR and others work too, with software rendering, so pick XFCE4 or LXQt.
 
-Check your GPU in Termux: `getprop ro.hardware.egl` — `adreno` means you get Turnip acceleration.
+Check your GPU in Termux: `getprop ro.hardware.egl`. If it says `adreno`, you get Turnip acceleration.
 
 ### Tested devices
 
@@ -126,7 +126,7 @@ Most "Linux on Android" apps run a full distro inside **proot** and show it over
 | GPU | **Turnip + Zink hardware acceleration** on Adreno | Usually software rendering |
 | Root | Not needed | Not needed |
 | Cost | Free, MIT, one open bash script you can read | Varies |
-| Home Assistant | Included (second script) | — |
+| Home Assistant | Included (second script) | No |
 
 Home Assistant is the one place this repo does use proot (an Ubuntu container), because HA needs a glibc Python.
 
@@ -140,8 +140,8 @@ The [quick start](#quick-start-3-steps) is all most people need. Here is the sam
 
 | App | Where to get it |
 |---|---|
-| **Termux** | [F-Droid](https://f-droid.org/en/packages/com.termux/) or [GitHub releases](https://github.com/termux/termux-app/releases). **Not the Play Store** — it is years out of date and can't install current packages. |
-| **Termux-X11** | [GitHub releases](https://github.com/termux/termux-x11/releases) — the latest APK |
+| **Termux** | [F-Droid](https://f-droid.org/en/packages/com.termux/) or [GitHub releases](https://github.com/termux/termux-app/releases). **Not the Play Store**, which is years out of date and can't install current packages. |
+| **Termux-X11** | [GitHub releases](https://github.com/termux/termux-x11/releases), latest APK |
 
 Grant both apps the permissions they ask for.
 
@@ -198,9 +198,9 @@ bash ~/stop-linux.sh
 
 | Component | Details |
 |---|---|
-| **Termux-X11** | Display server — renders your desktop on screen |
+| **Termux-X11** | Display server that renders the desktop on screen |
 | **Desktop environment** | XFCE4, LXQt, MATE, or KDE Plasma |
-| **Mesa + Zink** | OpenGL on top of Vulkan — GPU-accelerated graphics |
+| **Mesa + Zink** | OpenGL on top of Vulkan, for GPU-accelerated graphics |
 | **Turnip** | Open-source Vulkan driver for Qualcomm Adreno (if detected) |
 | **D-Bus** | Session bus every desktop's settings daemon needs |
 | **PulseAudio** | Audio |
@@ -218,7 +218,7 @@ bash ~/stop-linux.sh
 | 1 | **XFCE4** *(default)* | Most people. Fast, customizable, macOS-style dock | Low–Medium |
 | 2 | **LXQt** | Old or low-RAM phones (2–3 GB) | Very low |
 | 3 | **MATE** | Classic desktop feel | Medium |
-| 4 | **KDE Plasma** | Powerful phones only — Windows 11 style | High |
+| 4 | **KDE Plasma** | Powerful phones only, Windows 11 style | High |
 
 Not sure? **XFCE4.**
 
@@ -341,7 +341,7 @@ For the dock theme, Ctrl + right-click Plank → Preferences → Theme → White
 
 ---
 
-## Home Assistant — smart home server
+## Home Assistant smart home server
 
 Turn your old phone into an **always-on smart home hub** for Wi-Fi lights, plugs and other devices, reachable from any browser on your network. Home Assistant Core runs in a lightweight Ubuntu container (proot-distro). No root, no cloud needed for local devices.
 
@@ -401,11 +401,11 @@ Leave it on a charger and it's a dedicated server. Also turn off battery optimis
 - **The phone's own sensors:** install the [Home Assistant Companion app](https://companion.home-assistant.io/) on the same phone and point it at `http://127.0.0.1:8123`. Battery, charging state, Wi-Fi, light sensor and more show up as entities. Its Beacon Monitor sensor also reports iBeacons the phone sees.
 - **Zigbee without USB:** a network coordinator (SMLIGHT SLZB-06, TubesZB and similar) connects over Ethernet/Wi-Fi. In ZHA, use `socket://<coordinator-ip>:6638` as the serial path.
 
-### HACS — the community store
+### HACS (community store)
 
 [HACS](https://www.hacs.xyz) adds community integrations, themes and dashboard cards. The setup script offers to install it.
 
-> **Install HACS before any other custom integration.** If `custom_components/` already contains hand-installed integrations, remove them first — otherwise HACS can end up broken.
+> **Install HACS before any other custom integration.** If `custom_components/` already contains hand-installed integrations, remove them first, otherwise HACS can end up broken.
 
 To install it later by hand:
 
@@ -458,7 +458,7 @@ uv pip install --python ~/hass-venv-314/bin/python homeassistant
 
 If it starts cleanly, point `~/start-homeassistant.sh` at `hass-venv-314/bin/hass`. If not, your old `~/hass-venv` is untouched.
 
-Home Assistant Core (the Python/venv method) was [deprecated upstream in 2025](https://www.home-assistant.io/blog/2025/05/22/deprecating-core-and-supervised-installation-methods-and-32-bit-systems/). It still works and still gets releases; it just isn't officially supported. On a phone it's the only realistic option — HA OS and HA Container need Docker or bare metal.
+Home Assistant Core (the Python/venv method) was [deprecated upstream in 2025](https://www.home-assistant.io/blog/2025/05/22/deprecating-core-and-supervised-installation-methods-and-32-bit-systems/). It still works and still gets releases; it just isn't officially supported. On a phone it's the only realistic option, since HA OS and HA Container need Docker or bare metal.
 </details>
 
 ---
@@ -466,7 +466,7 @@ Home Assistant Core (the Python/venv method) was [deprecated upstream in 2025](h
 ## Troubleshooting
 
 **Stuck at step 9 ("Creating startup scripts") / "No valid command specified"**
-A bug in versions from late October to December 2026: a comment inside the launcher template ran `termux-x11` while the script was writing it, which never returns. Fixed now. Press `Ctrl+C`, then download a fresh copy and re-run it — everything already installed is skipped:
+A bug in versions from late October to December 2026: a comment inside the launcher template ran `termux-x11` while the script was writing it, which never returns. Fixed now. Press `Ctrl+C`, then download a fresh copy and re-run it. Everything already installed is skipped:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mayukh4/linux-android/main/termux-linux-setup.sh | bash
@@ -493,7 +493,7 @@ Check `~/termux-setup.log`. Every package result is logged; the last lines name 
 The libpcre crash. Close Termux completely, reopen it, run `pkg upgrade -y`, then re-run the script.
 
 **Desktop doesn't appear after `start-linux.sh`**
-Open the Termux-X11 app — the desktop renders there, not in the Termux terminal.
+Open the Termux-X11 app. The desktop renders there, not in the Termux terminal.
 
 **Black screen in Termux-X11**
 `bash ~/stop-linux.sh`, then `bash ~/start-linux.sh`. KDE Plasma takes 20–30 seconds longer than the others on first boot.
@@ -511,7 +511,7 @@ dbus-daemon --session --address="$DBUS_SESSION_BUS_ADDRESS" --nopidfile --fork
 ```
 
 **Vulkan / Mesa errors: "Conflicts: vulkan-loader-android" or "trying to overwrite libvulkan_freedreno.so"**
-Fixed in the current script, which installs `vulkan-loader-generic` and sticks to one Mesa stack. On an older install GPU acceleration probably still worked — those errors were loud but not fatal. Re-running the script cleans it up.
+Fixed in the current script, which installs `vulkan-loader-generic` and sticks to one Mesa stack. On an older install GPU acceleration probably still worked; those errors were loud but not fatal. Re-running the script cleans it up.
 
 **"unmet dependencies" or "Conflicts" on some other package**
 Open an issue with the log, your device model and Android version.
@@ -549,7 +549,7 @@ Expected on Android 10+ (no mDNS). Add devices by IP or through a cloud integrat
 
 **Keyboard, mouse, external monitor?** Yes. Bluetooth or USB keyboards and mice work in Termux-X11, and phones with DisplayPort over USB-C (or Samsung DeX) can put the desktop on a monitor.
 
-**Can I run Ubuntu / Debian / Arch instead?** The desktop script uses native Termux packages on purpose — that is what makes GPU acceleration work. If you specifically need a glibc distro, `proot-distro` is the way, but expect software rendering.
+**Can I run Ubuntu / Debian / Arch instead?** The desktop script uses native Termux packages on purpose, because that is what makes GPU acceleration work. If you specifically need a glibc distro, `proot-distro` is the way, but expect software rendering.
 
 **How do I uninstall?** `bash ~/stop-linux.sh`, then `pkg uninstall <name>`, or clear Termux's app data to start fresh. For Home Assistant: `proot-distro remove ubuntu` and delete `~/hass-config`.
 
@@ -600,14 +600,14 @@ Nothing hardcodes `/data/data/com.termux/...`; the scripts use `$PREFIX` and `$H
 
 ## Contributing
 
-PRs and issues welcome. Most useful of all are reports from hardware I don't have — [add your device](https://github.com/mayukh4/linux-android/issues/new?template=device_report.yml), or [file a bug](https://github.com/mayukh4/linux-android/issues/new?template=bug_report.yml) with `~/termux-setup.log` attached. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
+PRs and issues welcome. Most useful of all are reports from hardware I don't have. [Add your device](https://github.com/mayukh4/linux-android/issues/new?template=device_report.yml), or [file a bug](https://github.com/mayukh4/linux-android/issues/new?template=bug_report.yml) with `~/termux-setup.log` attached. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
 
-**Translations:** [中文](README.zh.md). Others welcome — open a PR with a `README.<lang>.md` and I'll link it.
+**Translations:** [中文](README.zh.md). Others are welcome: open a PR with a `README.<lang>.md` and I'll link it.
 
 ## Support this project
 
-If this saved you buying a Raspberry Pi, you can [sponsor the work on GitHub](https://github.com/sponsors/mayukh4). Starring the repo helps too — it's what puts it in front of the next person trying to do this.
+If this saved you buying a Raspberry Pi, you can [sponsor the work on GitHub](https://github.com/sponsors/mayukh4). Starring the repo helps too, since that's what puts it in front of the next person trying to do this.
 
 ## License
 
-MIT — use and modify freely.
+MIT. Use and modify freely.

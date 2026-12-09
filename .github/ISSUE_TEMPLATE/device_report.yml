@@ -1,4 +1,4 @@
-name: "✅ Works on my device"
+name: Works on my device
 description: Tell us it worked (or mostly worked) on your phone or tablet. It goes in the tested-devices list.
 title: "Works on: "
 labels: ["device report"]
@@ -39,7 +39,7 @@ body:
     id: de
     attributes:
       label: Desktop environment
-      options: ["XFCE4", "LXQt", "MATE", "KDE Plasma", "N/A — Home Assistant only"]
+      options: ["XFCE4", "LXQt", "MATE", "KDE Plasma", "N/A (Home Assistant only)"]
     validations:
       required: true
 
@@ -58,4 +58,4 @@ body:
     id: notes
     attributes:
       label: Notes
-      description: Anything worth knowing — performance, what you use it for, workarounds you needed.
+      description: Anything worth knowing: performance, what you use it for, workarounds you needed.
