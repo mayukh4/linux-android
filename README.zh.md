@@ -8,6 +8,17 @@
 
 将任意旧安卓手机变成 **Linux 桌面**或**智能家居服务器** — 无需电脑、无需 Root、无需云服务，只需 [Termux](https://termux.dev)。
 
+### 快速开始（3 步）
+
+1. 安装 [F-Droid 版 Termux](https://f-droid.org/en/packages/com.termux/)（不要用 Play 商店版）和 [Termux-X11 应用](https://github.com/termux/termux-x11/releases)。
+2. 打开 Termux，粘贴：
+   ```bash
+   termux-wake-lock; pkg upgrade -y && curl -fsSL https://raw.githubusercontent.com/mayukh4/linux-android/main/termux-linux-setup.sh | bash
+   ```
+3. 安装完成后运行 `bash ~/start-linux.sh`，然后打开 Termux-X11 应用。
+
+想要智能家居服务器？把脚本换成 `setup-homeassistant.sh` 即可。
+
 > 本项目配合 YouTube 视频教程制作，视频描述中附有时间戳索引。
 
 ```mermaid
@@ -238,6 +249,44 @@ echo 'sshd 2>/dev/null' >> ~/.bashrc
 
 ---
 
+## 在手机本机使用 ADB（无需电脑）
+
+Termux 可以通过 Android 的"无线调试"（Android 11+）对**本机**使用 `adb`。可用于在没有电脑的情况下解决幻影进程问题、授予权限，或在 Termux 中用脚本控制手机。
+
+```bash
+pkg install android-tools
+```
+
+1. 打开 **开发者选项 → 无线调试**（手机需连接 WiFi）。
+2. 点击 **使用配对码配对设备**。用分屏或悬浮窗，同时看到配对码和 Termux。
+3. 在 Termux 中输入该界面显示的端口和配对码：
+   ```bash
+   adb pair localhost:<配对端口> <配对码>
+   adb connect localhost:<无线调试页面显示的端口>
+   adb shell
+   ```
+
+---
+
+## macOS 风格外观
+
+XFCE 已自带 Plank 程序坞。在桌面内的终端中运行：
+
+```bash
+pkg install papirus-icon-theme
+mkdir -p ~/.themes ~/.local/share/plank/themes
+curl -fsSL https://raw.githubusercontent.com/vinceliuice/WhiteSur-gtk-theme/master/release/WhiteSur-Dark.tar.xz | tar -xJ -C ~/.themes
+cp -r ~/.themes/WhiteSur-Dark/plank ~/.local/share/plank/themes/WhiteSur-Dark
+
+xfconf-query -c xsettings -p /Net/ThemeName     -s WhiteSur-Dark
+xfconf-query -c xfwm4     -p /general/theme     -s WhiteSur-Dark
+xfconf-query -c xsettings -p /Net/IconThemeName -s Papirus-Dark
+```
+
+程序坞主题：按住 Ctrl 右键点击 Plank → 首选项 → 主题 → WhiteSur-Dark。主题来自 [vinceliuice/WhiteSur-gtk-theme](https://github.com/vinceliuice/WhiteSur-gtk-theme)。
+
+---
+
 ## Home Assistant — 智能家居服务器
 
 将旧安卓手机变成**全天候智能家居中心**，控制 WiFi 智能灯、插座和其他设备 — 可从网络中的任何浏览器访问。
@@ -255,8 +304,9 @@ Home Assistant Core 运行在手机上的轻量级 Ubuntu 容器中（通过 pro
 
 ### 安卓上的限制
 
-- **不支持蓝牙** — HA 无法通过 Termux 访问手机的蓝牙协议栈
-- **不支持 USB 适配器** — Zigbee/Z-Wave USB 设备需要 Root 和内核支持才能使用
+- **不支持直接使用蓝牙** — HA 通过 BlueZ 访问蓝牙，Termux 和 proot 都无法访问。可以用一块约 5 美元的 ESP32 刷 [ESPHome 蓝牙代理](https://esphome.github.io/bluetooth-proxies/)，通过 WiFi 接入 HA
+- **不支持 USB 适配器** — Zigbee/Z-Wave USB 设备需要 Root 和内核支持。可改用网络型 Zigbee 协调器（如 SMLIGHT SLZB-06），在 ZHA 中串口路径填 `socket://<协调器IP>:6638`
+- **手机自身的传感器** — 在同一部手机上安装 [Home Assistant Companion 应用](https://companion.home-assistant.io/)，服务器地址填 `http://127.0.0.1:8123`，电池、充电状态、WiFi 等会作为实体出现在 HA 中
 - **不支持自动发现（mDNS）** — Android 10+ 阻止了 `/proc/net/dev` 的访问，导致 Zeroconf 无法工作。必须通过 IP 地址或云 API 添加设备，不能依赖自动发现
 - **不支持 Docker/插件** — 这是 HA Core，不是 HA OS。需要 Docker 的社区插件无法运行。核心集成（2000+）均可正常使用。
 
@@ -388,11 +438,18 @@ echo 'termux-wake-lock && nohup bash ~/start-homeassistant.sh > ~/hass.log 2>&1 
 
 ## 故障排除
 
+**卡在第 9 步（"Creating startup scripts"）/ 显示 "No valid command specified"**
+2026 年 10 月底到 12 月之间的版本有一个 bug：启动脚本模板里的一行注释在写入文件时实际执行了 `termux-x11`，而它永远不会返回。现已修复。按 `Ctrl+C`，然后重新下载并运行脚本即可（已安装的包会被跳过）：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mayukh4/linux-android/main/termux-linux-setup.sh | bash
+```
+
 **安装似乎卡在某一步**
 KDE Plasma、Firefox、Wine 等大包有几百 MB，网络或手机较慢时可能需要 10 分钟以上。只要计时后面的 apt 输出行还在变化，就说明仍在进行。如果 5 分钟没有任何进展，脚本会打印警告。此时：保持 Termux 在前台并亮屏；在第二个 Termux 会话中运行 `tail -f ~/termux-setup.log` 查看日志；或按 `Ctrl+C` 后重新运行脚本（已安装的包会被跳过）；镜像太慢可用 `termux-change-repo` 切换镜像。
 
 **Termux 退出并显示 "[Process completed (signal 9)]"（Android 12+）**
-这是 Android 12 引入的"幻影进程终止"机制。**Android 14+**：开启 *开发者选项 → 停用子进程限制*。Android 12–13：在电脑上通过 ADB 执行一次：
+这是 Android 12 引入的"幻影进程终止"机制。**Android 14+**：开启 *开发者选项 → 停用子进程限制*。Android 12–13：在电脑上通过 ADB 执行一次（也可以[在手机本机用 Termux 里的 ADB](#在手机本机使用-adb无需电脑) 执行）：
 
 ```bash
 adb shell "/system/bin/device_config set_sync_disabled_for_tests persistent; /system/bin/device_config put activity_manager max_phantom_processes 2147483647"
@@ -523,6 +580,8 @@ Termux 中有几个包会互相硬冲突（例如 `vulkan-loader-android` 和 `v
 ## 贡献
 
 欢迎提交 PR 和 Issue。如果包名已更改、某个桌面环境有更好的启动命令，或者你发现了新的冲突需要处理，请提交 Issue 并附上设备型号和安卓版本。
+
+**在你的设备上测试成功了？** [提交设备报告](https://github.com/mayukh4/linux-android/issues/new?template=device_report.yml)，一行就够，能帮到使用同款手机的人。
 
 ---
 

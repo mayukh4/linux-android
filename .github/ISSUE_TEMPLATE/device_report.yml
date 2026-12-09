@@ -1,0 +1,61 @@
+name: "✅ Works on my device"
+description: Tell us it worked (or mostly worked) on your phone or tablet. It goes in the tested-devices list.
+title: "Works on: "
+labels: ["device report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! A short report like this helps the next person with the same phone decide to try it.
+
+  - type: dropdown
+    id: script
+    attributes:
+      label: What did you install?
+      options:
+        - Linux desktop (termux-linux-setup.sh)
+        - Home Assistant (setup-homeassistant.sh)
+        - Both
+    validations:
+      required: true
+
+  - type: textarea
+    id: device
+    attributes:
+      label: Device info
+      description: |
+        Run this in Termux and paste the output:
+        ```
+        echo "Device: $(getprop ro.product.brand) $(getprop ro.product.model)"
+        echo "Android: $(getprop ro.build.version.release)"
+        echo "EGL: $(getprop ro.hardware.egl) / $(getprop ro.hardware)"
+        echo "RAM: $(free -h 2>/dev/null | awk 'NR==2{print $2}')"
+        ```
+      render: shell
+    validations:
+      required: true
+
+  - type: dropdown
+    id: de
+    attributes:
+      label: Desktop environment
+      options: ["XFCE4", "LXQt", "MATE", "KDE Plasma", "N/A — Home Assistant only"]
+    validations:
+      required: true
+
+  - type: dropdown
+    id: result
+    attributes:
+      label: How well does it work?
+      options:
+        - Everything works, GPU acceleration included
+        - Works, but software rendering only
+        - Works with a workaround (describe below)
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything worth knowing — performance, what you use it for, workarounds you needed.
